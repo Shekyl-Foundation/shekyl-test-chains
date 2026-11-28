@@ -2,6 +2,13 @@
 
 One entry per published chain version, newest first: the chain, the shekyl-core commit it was forged at, the artifact's digest, what the chain is for, and what moved it if it replaced an earlier version.
 
+## chain-l at shekyl-core `a0a14fe33c`
+
+- **Digest:** `sha256:e495eb26f10886bc47648f4e96f3efe1804daef049639786acbd70d0c09d3755`, forged at `a0a14fe33c870be431c85d708e758dc038cad99f` and published twice from that commit, by runs 46121635148 and, after the package was deleted, 46184393336 (2026-11-28): one digest both times. The chain and its pin are in shekyl-core #1566 (`CF-4b`).
+- **Manifest:** [`chains/chain-l/a0a14fe33c870be431c85d708e758dc038cad99f/manifest.json`](chains/chain-l/a0a14fe33c870be431c85d708e758dc038cad99f/manifest.json) (SHA-256 `224d2db4…605c`, the pinned layer).
+- **For:** Chain L, the lifecycle chain, at regtest's identity and difficulty 1 on the settled schedule (settlement epoch 300 blocks, reorg cap 10): 5,179 blocks on the main chain (tip 5,178) with five alternative branches, 5,210 corpus records and 836 transactions. It carries every event the forge's catalogue can place on a chain today, from the first spends, the filled blocks and the reorgs through two shard closes, a compact and a complete-tree join, a settled epoch, an emission claim, a slash, a reinstate, a release and the collect. Tests and benches start from snapshots of the store a production replay of it leaves at named events. Every forged transaction pays the standard rung of the fee ladder the daemon serves for its block and passed the daemon's pool before its block was mined. Corpus `9838bf0d…63d4e` (20,072,525 bytes), trace `eb2b0094…d2058d` (535,786 bytes).
+- **Replaced:** no earlier published version; a new chain.
+
 ## shard-fill at shekyl-core `30042dfc9a`
 
 - **Digest:** `sha256:6f756839f47b11e0e5fa2c0eab717c94c6f8a7a2fce0faec87a804fd63255629`, published by the publish workflow's run 45071747638 (2026-11-22), forged at `30042dfc9a37926f721a38c7a96805aa3372a1b5` (shekyl-core #1524, `CF-R29`), pinned there.

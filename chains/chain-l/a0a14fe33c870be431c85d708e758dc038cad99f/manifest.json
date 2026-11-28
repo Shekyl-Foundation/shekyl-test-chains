@@ -1,0 +1,250 @@
+{
+  "format_version": 6,
+  "chain": "chain-l",
+  "plan": {
+    "path": "rust/shekyl-chain-forge/plans/chain-l.toml",
+    "sha256": "87f6e01a7f284b29ba37b6f0b2630fb7fe40950d400320d139505f0f8df5d280"
+  },
+  "seed": "b183bc94ca3d5c3b28941a47fc51ce90db88ef643f04a26f13cdb4cf1da49cec",
+  "network": "regtest",
+  "genesis_hash": "5a6ab91ea03c27ccf27aef62a3a5b4552625a5a2def4bf2566f63f62fbd24fe9",
+  "schedule": {
+    "settlement_epoch_blocks": 300,
+    "reorg_cap_blocks": 10,
+    "fixed_difficulty": 1,
+    "block_seconds": 1
+  },
+  "corpus_format_version": 5,
+  "blocks": 5210,
+  "tip_height": 5178,
+  "transactions": 836,
+  "corpus_sha256": "9838bf0d6e041b6ccd097419cc0f4e6eaf0ef3ab41fcdcbe9bbe280533563d4e",
+  "trace_sha256": "eb2b0094f0a78879304e9a04a2069b41a964fb6f110630f974f92bb6d3d2058d",
+  "events": [
+    {
+      "name": "first-spend-1in-2out",
+      "height": 101,
+      "branch": "main",
+      "record": 101
+    },
+    {
+      "name": "wallet-outputs",
+      "height": 102,
+      "branch": "main",
+      "record": 102
+    },
+    {
+      "name": "first-spend-8in",
+      "height": 103,
+      "branch": "main",
+      "record": 103
+    },
+    {
+      "name": "first-spend-16out",
+      "height": 104,
+      "branch": "main",
+      "record": 104
+    },
+    {
+      "name": "reorg-across-epoch",
+      "height": 303,
+      "branch": "alt:1",
+      "record": 308
+    },
+    {
+      "name": "reorg-shallow",
+      "height": 306,
+      "branch": "alt:2",
+      "record": 313
+    },
+    {
+      "name": "reorg-at-cap",
+      "height": 319,
+      "branch": "alt:3",
+      "record": 336
+    },
+    {
+      "name": "prune-boundary-2",
+      "height": 600,
+      "branch": "main",
+      "record": 617
+    },
+    {
+      "name": "reorg-across-prune",
+      "height": 605,
+      "branch": "alt:4",
+      "record": 632
+    },
+    {
+      "name": "shard-0-closed",
+      "height": 677,
+      "branch": "main",
+      "record": 704
+    },
+    {
+      "name": "shard-1-closed",
+      "height": 695,
+      "branch": "main",
+      "record": 722
+    },
+    {
+      "name": "body-fill-complete-tree",
+      "height": 695,
+      "branch": "main",
+      "record": 722
+    },
+    {
+      "name": "tree-depth-3",
+      "height": 696,
+      "branch": "main",
+      "record": 723
+    },
+    {
+      "name": "burn-positive",
+      "height": 595,
+      "branch": "alt:4",
+      "record": 632
+    },
+    {
+      "name": "block-at-median",
+      "height": 757,
+      "branch": "main",
+      "record": 784
+    },
+    {
+      "name": "block-at-weight-bound",
+      "height": 759,
+      "branch": "main",
+      "record": 786
+    },
+    {
+      "name": "reorg-across-chunk",
+      "height": 772,
+      "branch": "alt:5",
+      "record": 803
+    },
+    {
+      "name": "body-fill-market",
+      "height": 899,
+      "branch": "main",
+      "record": 930
+    },
+    {
+      "name": "first-compact-join",
+      "height": 900,
+      "branch": "main",
+      "record": 931
+    },
+    {
+      "name": "first-complete-tree-join",
+      "height": 901,
+      "branch": "main",
+      "record": 932
+    },
+    {
+      "name": "first-serve-credit",
+      "height": 1222,
+      "branch": "main",
+      "record": 1253
+    },
+    {
+      "name": "shard-0-discarded",
+      "height": 1200,
+      "branch": "main",
+      "record": 1231
+    },
+    {
+      "name": "first-settled-epoch",
+      "height": 1799,
+      "branch": "main",
+      "record": 1830
+    },
+    {
+      "name": "settled-on-discarded",
+      "height": 1799,
+      "branch": "main",
+      "record": 1830
+    },
+    {
+      "name": "first-claim",
+      "height": 1800,
+      "branch": "main",
+      "record": 1831
+    },
+    {
+      "name": "spend-of-discarded",
+      "height": 1801,
+      "branch": "main",
+      "record": 1832
+    },
+    {
+      "name": "seed-boundary",
+      "height": 2113,
+      "branch": "main",
+      "record": 2144
+    },
+    {
+      "name": "first-slash",
+      "height": 4799,
+      "branch": "main",
+      "record": 4830
+    },
+    {
+      "name": "first-reinstate",
+      "height": 4800,
+      "branch": "main",
+      "record": 4831
+    },
+    {
+      "name": "first-release",
+      "height": 5100,
+      "branch": "main",
+      "record": 5131
+    },
+    {
+      "name": "first-unstake",
+      "height": 5100,
+      "branch": "main",
+      "record": 5131
+    },
+    {
+      "name": "first-collect",
+      "height": 5166,
+      "branch": "main",
+      "record": 5197
+    },
+    {
+      "name": "shard-2-closed",
+      "height": 5178,
+      "branch": "main",
+      "record": 5209
+    }
+  ],
+  "switches": [
+    {
+      "at_record": 308,
+      "fork_height": 297,
+      "depth": 5
+    },
+    {
+      "at_record": 313,
+      "fork_height": 303,
+      "depth": 2
+    },
+    {
+      "at_record": 336,
+      "fork_height": 308,
+      "depth": 10
+    },
+    {
+      "at_record": 632,
+      "fork_height": 594,
+      "depth": 10
+    },
+    {
+      "at_record": 803,
+      "fork_height": 767,
+      "depth": 4
+    }
+  ]
+}
