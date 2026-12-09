@@ -74,11 +74,12 @@ jobs:
     runs-on: [self-hosted, shekyl-gate]
     permissions:
       contents: read
-    # Chain L (CF-4b) is the longest plan: on this runner its build took 7
-    # minutes and its forging 6,578 s, 117 minutes in all (2026-11-28, run
-    # 46104667127, cancelled at the old 120 just before its comparison). The
-    # limit leaves that room again.
-    timeout-minutes: 240
+    # Chain M (CF-7) is the longest plan. Chain L took 117 minutes here
+    # (2026-11-28, run 46104667127: 7 minutes to build, 6,578 s to forge).
+    # Chain M took 10,465 s, 175 minutes, with 12 hashers on 16 cores, so
+    # on this runner's 8 cores it needs more than the 240 that fit Chain L.
+    # 480 leaves that room, including the build.
+    timeout-minutes: 480
     steps:
       - name: the inputs
         run: |
