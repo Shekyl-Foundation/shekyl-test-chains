@@ -92,6 +92,18 @@ jobs:
     # on this runner until a run that finishes sets it.
     timeout-minutes: 480
     steps:
+      - name: the slot's CPUs
+        # What the forge and its checks may use here: the CPUs the job's
+        # process sees, and the cgroup's quota over them (cgroup v2's
+        # `cpu.max`, "max" when unlimited), so a slow run reads against the
+        # slot it actually had.
+        run: |
+          echo "nproc: $(nproc)"
+          if [ -r /sys/fs/cgroup/cpu.max ]; then
+            echo "cpu.max: $(cat /sys/fs/cgroup/cpu.max)"
+          else
+            echo "cpu.max: not present (no cgroup v2 CPU controller here)"
+          fi
       - name: the inputs
         run: |
           printf '%s\n' "$CORE_COMMIT" | grep -qxE '[0-9a-f]{40}' || { echo "::error::core_commit is not 40 hex digits"; exit 1; }
@@ -174,6 +186,18 @@ jobs:
     # 480 leaves that room, including the build.
     timeout-minutes: 480
     steps:
+      - name: the slot's CPUs
+        # What the forge and its checks may use here: the CPUs the job's
+        # process sees, and the cgroup's quota over them (cgroup v2's
+        # `cpu.max`, "max" when unlimited), so a slow run reads against the
+        # slot it actually had.
+        run: |
+          echo "nproc: $(nproc)"
+          if [ -r /sys/fs/cgroup/cpu.max ]; then
+            echo "cpu.max: $(cat /sys/fs/cgroup/cpu.max)"
+          else
+            echo "cpu.max: not present (no cgroup v2 CPU controller here)"
+          fi
       - name: the inputs
         run: |
           printf '%s\n' "$CHAIN" | grep -qxE '[a-z0-9][a-z0-9-]*' || { echo "::error::chain '$CHAIN' is not a chain name"; exit 1; }
