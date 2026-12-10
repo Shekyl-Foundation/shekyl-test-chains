@@ -80,14 +80,17 @@ jobs:
     name: the forge's own checks at the named commit (x86_64)
     # The re-forge procedure's x86_64 half, on the runner that forges: the
     # small plan in two processes, the negative controls, the producer plan
-    # in two processes, and the small plan's locks with the receipt tamper
-    # test, stopping at the first that fails.
+    # in two processes, the producer audit, and the small plan's locks with
+    # the receipt tamper test, stopping at the first that fails.
     runs-on: [self-hosted, shekyl-gate, shekyl-forge]
     permissions:
       contents: read
-    # On a hosted 4-vCPU runner these four took about 57 minutes, building
-    # aside (2026-12-09, shekyl-core run 48359543932: 12, 3, 8 and 34).
-    timeout-minutes: 180
+    # On a hosted 4-vCPU runner four of them took about 57 minutes, building
+    # aside (2026-12-09, shekyl-core run 48359543932: 12, 3, 8 and 34). Here
+    # the first run (48611852428, 2026-12-10) took 48 and 47 minutes for the
+    # first two and had not finished the third at 180; the forge job's limit
+    # on this runner until a run that finishes sets it.
+    timeout-minutes: 480
     steps:
       - name: the inputs
         run: |
