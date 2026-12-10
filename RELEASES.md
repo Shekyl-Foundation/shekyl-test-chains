@@ -2,6 +2,13 @@
 
 One entry per published chain version, newest first: the chain, the shekyl-core commit it was forged at, the artifact's digest, what the chain is for, and what moved it if it replaced an earlier version.
 
+## chain-m at shekyl-core `bb8967f8ff`
+
+- **Digest:** `sha256:39b1a27510c7e38f40d525ecfce2cb6d40f7676735e74c00bd68c87bd29ec846`, published by the publish workflow's run 48408475653 (2026-12-10), forged at `bb8967f8ff6f780586ce22c296b384a3d52d5700` (shekyl-core #1645, `CF-7`), pinned there.
+- **Manifest:** [`chains/chain-m/bb8967f8ff6f780586ce22c296b384a3d52d5700/manifest.json`](chains/chain-m/bb8967f8ff6f780586ce22c296b384a3d52d5700/manifest.json) (SHA-256 `7999c832…773d16`, the pinned layer).
+- **For:** Chain M, the max-bundle chain, at regtest's identity and difficulty 1 on 200-block epochs (reorg cap 10): 1,125 blocks on the main chain (tip 1,124), 1,129 ledger lines and 15,280 transactions, with four controls on branches of their own. The measured blocks are the costliest spend shape filled to the design-load weight limit beside a bundle section of 584 draws. Corpus `8e59f327…fcd897de` (514,671,626 bytes), trace `a19eca63…ea00f83c` (2,152,229 bytes).
+- **Replaced:** no earlier published version; a new chain.
+
 ## chain-l at shekyl-core `a0a14fe33c`
 
 - **Digest:** `sha256:e495eb26f10886bc47648f4e96f3efe1804daef049639786acbd70d0c09d3755`, forged at `a0a14fe33c870be431c85d708e758dc038cad99f` and published twice from that commit, by runs 46121635148 and, after the package was deleted, 46184393336 (2026-11-28): one digest both times. The chain and its pin are in shekyl-core #1566 (`CF-4b`).
