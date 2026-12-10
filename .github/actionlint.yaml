@@ -4,7 +4,9 @@
 # BSD-3-Clause
 #
 # The labels of the Foundation's self-hosted runners, which actionlint
-# otherwise refuses as unknown. `shekyl-gate`: the forge job in publish.yml.
+# otherwise refuses as unknown. `shekyl-gate`: the gate pool. `shekyl-forge`:
+# the forge job in publish.yml, which runs on runner04.
 self-hosted-runner:
   labels:
     - shekyl-gate
+    - shekyl-forge

@@ -71,7 +71,11 @@ jobs:
     # the hosted runner's 4. One job per throwaway container, with no route
     # to the Foundation's own network. The publishing job stays hosted, so
     # the registry's write token never reaches it.
-    runs-on: [self-hosted, shekyl-gate]
+    # runner04 (skl-gh-runner04, 10.10.13.137, VMID 1137) is the gate VM for
+    # chain forge builds: its test-chains slot also carries the label
+    # `shekyl-forge`. shekyl-gate is kept so the job stays in the gate pool.
+    # If runner04 is offline, this job queues until it is back.
+    runs-on: [self-hosted, shekyl-gate, shekyl-forge]
     permissions:
       contents: read
     # Chain M (CF-7) is the longest plan. Chain L took 117 minutes here
