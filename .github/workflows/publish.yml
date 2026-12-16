@@ -10,6 +10,14 @@
 # no personal token pushes. It runs by hand from `main`, and its publishing
 # job waits in the `publish` environment for the Foundation's approval.
 #
+#   checks   (read-only token) the forge's own checks at the commit named,
+#            before anything is forged (shekyl-core's CHAIN_FORGE.md §9,
+#            the re-forge procedure, CF-R33): on the forge runner, x86_64,
+#            `scripts/ci/ignored_set_chain_forge.sh --reforge`; on a hosted
+#            aarch64 runner, the seeded-primitive probe and the small plan
+#            in two processes, held to the same committed files. CI does
+#            not test the forge, so this is where it is tested, on the
+#            runner that forges. `checks_only` runs these and nothing else.
 #   forge    (read-only token) checks out shekyl-core at the commit named,
 #            which must be in the history of `pin_ref`, builds the forge
 #            there and forges the chain's plan. The forged blocks.txt must
@@ -37,8 +45,8 @@ on:
   workflow_dispatch:
     inputs:
       chain:
-        description: "The chain: its plan is rust/shekyl-chain-forge/plans/<chain>.toml in shekyl-core"
-        required: true
+        description: "The chain: its plan is rust/shekyl-chain-forge/plans/<chain>.toml in shekyl-core (none with checks_only)"
+        required: false
         type: string
       core_commit:
         description: "The shekyl-core commit to forge at (40 hex digits)"
@@ -49,6 +57,11 @@ on:
         required: true
         type: string
         default: dev
+      checks_only:
+        description: "Run the forge's own checks at the commit and stop: forge nothing, publish nothing"
+        required: false
+        type: boolean
+        default: false
 
 permissions: {}
 
@@ -63,18 +76,106 @@ env:
   PACKAGE: ghcr.io/shekyl-foundation/test-chains
 
 jobs:
+  checks:
+    name: the forge's own checks at the named commit (x86_64)
+    # The re-forge procedure's x86_64 half, on the runner that forges: the
+    # small plan in two processes, the negative controls, the producer plan
+    # in two processes, the producer audit, and the small plan's locks with
+    # the receipt tamper test, stopping at the first that fails.
+    runs-on: [self-hosted, shekyl-gate, shekyl-forge]
+    permissions:
+      contents: read
+    # On a hosted 4-vCPU runner four of them took about 57 minutes, building
+    # aside (2026-12-09, shekyl-core run 48359543932: 12, 3, 8 and 34). Here
+    # the first run (48611852428, 2026-12-10) took 48 and 47 minutes for the
+    # first two and had not finished the third at 180; the forge job's limit
+    # on this runner until a run that finishes sets it.
+    timeout-minutes: 480
+    steps:
+      - name: the slot's CPUs
+        # What the forge and its checks may use here: the CPUs the job's
+        # process sees, and the cgroup's quota over them (cgroup v2's
+        # `cpu.max`, "max" when unlimited), so a slow run reads against the
+        # slot it actually had.
+        run: |
+          echo "nproc: $(nproc)"
+          if [ -r /sys/fs/cgroup/cpu.max ]; then
+            echo "cpu.max: $(cat /sys/fs/cgroup/cpu.max)"
+          else
+            echo "cpu.max: not present (no cgroup v2 CPU controller here)"
+          fi
+      - name: the inputs
+        run: |
+          printf '%s\n' "$CORE_COMMIT" | grep -qxE '[0-9a-f]{40}' || { echo "::error::core_commit is not 40 hex digits"; exit 1; }
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          repository: Shekyl-Foundation/shekyl-core
+          ref: ${{ inputs.core_commit }}
+          path: core
+          submodules: recursive
+          persist-credentials: false
+      - name: install Rust
+        uses: ./core/.github/actions/install-rust
+      - uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            core/rust/target
+          key: forge-${{ runner.os }}-${{ hashFiles('core/rust/Cargo.lock') }}
+          restore-keys: forge-${{ runner.os }}-
+      - name: the re-forge procedure
+        working-directory: core
+        run: |
+          start=$(date +%s)
+          bash scripts/ci/ignored_set_chain_forge.sh --reforge
+          echo "the re-forge checks took $(( $(date +%s) - start )) s (building included)"
+
+  checks-aarch64:
+    name: the forge's own checks at the named commit (aarch64)
+    # The procedure's aarch64 half: the seeded primitives first, so a
+    # disagreement names the primitive, then the small plan in two
+    # processes, held to the committed files the x86_64 half is held to.
+    runs-on: ubuntu-24.04-arm
+    permissions:
+      contents: read
+    # On the hosted aarch64 runner the two took 11.2 minutes with the build
+    # (2026-11-17, shekyl-core run 44013364259).
+    timeout-minutes: 45
+    steps:
+      - name: the inputs
+        run: |
+          printf '%s\n' "$CORE_COMMIT" | grep -qxE '[0-9a-f]{40}' || { echo "::error::core_commit is not 40 hex digits"; exit 1; }
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          repository: Shekyl-Foundation/shekyl-core
+          ref: ${{ inputs.core_commit }}
+          path: core
+          submodules: recursive
+          persist-credentials: false
+      - name: install Rust
+        uses: ./core/.github/actions/install-rust
+      - name: the seeded primitives give x86_64's answers
+        working-directory: core/rust
+        run: cargo test --locked --release -p shekyl-chain-forge --test primitives_across_architectures
+      - name: the small plan, forged in two processes, is the committed chain
+        working-directory: core
+        run: bash scripts/ci/ignored_set_chain_forge.sh --run determinism::the_small_plan_forges_the_same_bytes_in_two_processes
+
   forge:
     name: forge the chain at the named commit
+    needs: [checks, checks-aarch64]
+    if: ${{ !inputs.checks_only }}
     # The Foundation's self-hosted runner, not a hosted one: the build and
     # the forging are this workflow's runner time (20 to 30 minutes hosted
     # with a warm cache, over an hour cold), and the runner has 8 cores to
     # the hosted runner's 4. One job per throwaway container, with no route
     # to the Foundation's own network. The publishing job stays hosted, so
     # the registry's write token never reaches it.
-    # runner04 (skl-gh-runner04, 10.10.13.137, VMID 1137) is the gate VM for
-    # chain forge builds: its test-chains slot also carries the label
-    # `shekyl-forge`. shekyl-gate is kept so the job stays in the gate pool.
-    # If runner04 is offline, this job queues until it is back.
+    # The forge runner is the gate runner whose test-chains slot also
+    # carries the label `shekyl-forge`. shekyl-gate is kept so the job stays
+    # in the gate pool. If that runner is offline, this job queues until it
+    # is back.
     runs-on: [self-hosted, shekyl-gate, shekyl-forge]
     permissions:
       contents: read
@@ -85,6 +186,18 @@ jobs:
     # 480 leaves that room, including the build.
     timeout-minutes: 480
     steps:
+      - name: the slot's CPUs
+        # What the forge and its checks may use here: the CPUs the job's
+        # process sees, and the cgroup's quota over them (cgroup v2's
+        # `cpu.max`, "max" when unlimited), so a slow run reads against the
+        # slot it actually had.
+        run: |
+          echo "nproc: $(nproc)"
+          if [ -r /sys/fs/cgroup/cpu.max ]; then
+            echo "cpu.max: $(cat /sys/fs/cgroup/cpu.max)"
+          else
+            echo "cpu.max: not present (no cgroup v2 CPU controller here)"
+          fi
       - name: the inputs
         run: |
           printf '%s\n' "$CHAIN" | grep -qxE '[a-z0-9][a-z0-9-]*' || { echo "::error::chain '$CHAIN' is not a chain name"; exit 1; }

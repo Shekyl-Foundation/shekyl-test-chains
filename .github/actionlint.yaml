@@ -5,7 +5,7 @@
 #
 # The labels of the Foundation's self-hosted runners, which actionlint
 # otherwise refuses as unknown. `shekyl-gate`: the gate pool. `shekyl-forge`:
-# the forge job in publish.yml, which runs on runner04.
+# the forge runner, which publish.yml's checks and forge jobs run on.
 self-hosted-runner:
   labels:
     - shekyl-gate
