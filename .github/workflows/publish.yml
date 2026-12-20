@@ -74,6 +74,15 @@ env:
   CORE_COMMIT: ${{ inputs.core_commit }}
   PIN_REF: ${{ inputs.pin_ref }}
   PACKAGE: ghcr.io/shekyl-foundation/test-chains
+  # The forge runner's in-memory mount, for the forge's scratch chains. The
+  # store waits for each block to reach its disk, and the runner's disk is
+  # slow: run 50567781557's checks were cut off at 480 minutes. Measured
+  # in memory on 2026-12-20, the scratch peaks at 34 MiB for Chain L, 59 MiB
+  # for the five checks and 702 MiB for Chain M, the largest; the room asked
+  # for below is 1 GiB. There is no fallback to the disk: without the mount,
+  # or with too little room, a job stops at its first step.
+  FORGE_SCRATCH: /forge-scratch
+  FORGE_SCRATCH_NEED_KB: 1048576
 
 jobs:
   checks:
@@ -94,6 +103,13 @@ jobs:
     # for the last two, until a run that finishes sets the limit.
     timeout-minutes: 720
     steps:
+      - name: the forge's scratch is in memory, with room
+        run: |
+          kind=$(findmnt -n -o FSTYPE --mountpoint "$FORGE_SCRATCH") || { echo "::error::$FORGE_SCRATCH is not mounted on this runner"; exit 1; }
+          have_kb=$(df --output=avail -k "$FORGE_SCRATCH" | tail -n 1 | tr -d ' ')
+          echo "$FORGE_SCRATCH: $kind, $have_kb KB free, $FORGE_SCRATCH_NEED_KB KB needed"
+          [ "$kind" = tmpfs ] || { echo "::error::$FORGE_SCRATCH is $kind, not in memory"; exit 1; }
+          [ "$have_kb" -ge "$FORGE_SCRATCH_NEED_KB" ] || { echo "::error::$FORGE_SCRATCH has $have_kb KB free and the forge needs $FORGE_SCRATCH_NEED_KB"; exit 1; }
       - name: the slot's CPUs
         # What the forge and its checks may use here: the CPUs the job's
         # process sees, and the cgroup's quota over them (cgroup v2's
@@ -126,12 +142,19 @@ jobs:
             core/rust/target
           key: forge-${{ runner.os }}-${{ hashFiles('core/rust/Cargo.lock') }}
           restore-keys: forge-${{ runner.os }}-
+      - name: build the checks
+        # By itself: a build's temporary files stay off the mount, which is
+        # sized for the forge and runs no programs.
+        working-directory: core/rust
+        run: cargo test --locked --release -p shekyl-chain-forge --lib --tests --no-run
       - name: the re-forge procedure
         working-directory: core
+        env:
+          TMPDIR: ${{ env.FORGE_SCRATCH }}
         run: |
           start=$(date +%s)
           bash scripts/ci/ignored_set_chain_forge.sh --reforge
-          echo "the re-forge checks took $(( $(date +%s) - start )) s (building included)"
+          echo "the re-forge checks took $(( $(date +%s) - start )) s"
 
   checks-aarch64:
     name: the forge's own checks at the named commit (aarch64)
@@ -188,6 +211,13 @@ jobs:
     # 480 leaves that room, including the build.
     timeout-minutes: 480
     steps:
+      - name: the forge's scratch is in memory, with room
+        run: |
+          kind=$(findmnt -n -o FSTYPE --mountpoint "$FORGE_SCRATCH") || { echo "::error::$FORGE_SCRATCH is not mounted on this runner"; exit 1; }
+          have_kb=$(df --output=avail -k "$FORGE_SCRATCH" | tail -n 1 | tr -d ' ')
+          echo "$FORGE_SCRATCH: $kind, $have_kb KB free, $FORGE_SCRATCH_NEED_KB KB needed"
+          [ "$kind" = tmpfs ] || { echo "::error::$FORGE_SCRATCH is $kind, not in memory"; exit 1; }
+          [ "$have_kb" -ge "$FORGE_SCRATCH_NEED_KB" ] || { echo "::error::$FORGE_SCRATCH has $have_kb KB free and the forge needs $FORGE_SCRATCH_NEED_KB"; exit 1; }
       - name: the slot's CPUs
         # What the forge and its checks may use here: the CPUs the job's
         # process sees, and the cgroup's quota over them (cgroup v2's
@@ -232,13 +262,18 @@ jobs:
             core/rust/target
           key: forge-${{ runner.os }}-${{ hashFiles('core/rust/Cargo.lock') }}
           restore-keys: forge-${{ runner.os }}-
+      - name: build the forge
+        working-directory: core/rust
+        run: cargo build --locked --release -p shekyl-chain-forge --example forge
       - name: forge
         working-directory: core/rust
+        env:
+          TMPDIR: ${{ env.FORGE_SCRATCH }}
         run: |
           start=$(date +%s)
-          cargo run --locked --release -p shekyl-chain-forge --example forge -- \
+          target/release/examples/forge \
             --plan "shekyl-chain-forge/plans/$CHAIN.toml" --out "$RUNNER_TEMP/forged"
-          echo "forged in $(( $(date +%s) - start )) s (building included)"
+          echo "forged in $(( $(date +%s) - start )) s"
       - name: the layers, as the forge at this commit names them
         working-directory: core/rust
         run: |
