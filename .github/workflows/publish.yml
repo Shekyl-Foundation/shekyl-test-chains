@@ -88,9 +88,11 @@ jobs:
     # On a hosted 4-vCPU runner four of them took about 57 minutes, building
     # aside (2026-12-09, shekyl-core run 48359543932: 12, 3, 8 and 34). Here
     # the first run (48611852428, 2026-12-10) took 48 and 47 minutes for the
-    # first two and had not finished the third at 180; the forge job's limit
-    # on this runner until a run that finishes sets it.
-    timeout-minutes: 480
+    # first two and had not finished the third at 180. Run 50567781557
+    # (2026-12-20) was cut off at 480 in the fourth check, none having
+    # failed: 82, 41 and 301 minutes for the first three. 720 leaves room
+    # for the last two, until a run that finishes sets the limit.
+    timeout-minutes: 720
     steps:
       - name: the slot's CPUs
         # What the forge and its checks may use here: the CPUs the job's
