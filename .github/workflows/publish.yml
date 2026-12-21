@@ -99,9 +99,11 @@ jobs:
     # the first run (48611852428, 2026-12-10) took 48 and 47 minutes for the
     # first two and had not finished the third at 180. Run 50567781557
     # (2026-12-20) was cut off at 480 in the fourth check, none having
-    # failed: 82, 41 and 301 minutes for the first three. 720 leaves room
-    # for the last two, until a run that finishes sets the limit.
-    timeout-minutes: 720
+    # failed: 82, 41 and 301 minutes for the first three. Those ran with the
+    # scratch chains on the runner's disk. In memory, runs 50697345729
+    # (2026-12-20) and 50746160452 (2026-12-21) finished this job in 162 and
+    # 164 minutes. 300 leaves room for a busy runner.
+    timeout-minutes: 300
     steps:
       - name: the forge's scratch is in memory, with room
         run: |

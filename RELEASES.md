@@ -2,6 +2,13 @@
 
 One entry per published chain version, newest first: the chain, the shekyl-core commit it was forged at, the artifact's digest, what the chain is for, and what moved it if it replaced an earlier version.
 
+## chain-l at shekyl-core `49c85b7c7d`
+
+- **Digest:** `sha256:bd192067b4b383241f7495bd226a20421fe3eaeac20f4ac896fa03da1fd50b4b`, published by the publish workflow's run 50697345729 (2026-12-20), forged at `49c85b7c7d81b10eda5501cb4958930872f5e4d1` (shekyl-core #1908), pinned there. A second run, 50746160452 (2026-12-21), forged the same commit again and gave the same digest.
+- **Manifest:** [`chains/chain-l/49c85b7c7d81b10eda5501cb4958930872f5e4d1/manifest.json`](chains/chain-l/49c85b7c7d81b10eda5501cb4958930872f5e4d1/manifest.json) (SHA-256 `8522b40b…a04748`, the pinned layer).
+- **For:** Chain L, the lifecycle chain, as below: 5,182 blocks on the main chain (tip 5,181) with five alternative branches, 5,213 corpus records and 838 transactions. Corpus `db42d6ef…cc1904` (20,121,752 bytes), trace `bc2754df…02c83b` (536,077 bytes).
+- **Moved by:** the fixed persona transaction shapes and the 100 SKL complete-tree bond (`SL-D13`, `ABS-D1`), under which the earlier version is refused at height 901. The first moved block is height 101; blocks 0 to 100 are the earlier version's. The event `first-exit-drain` replaces `first-collect`: a released persona's two coins return to the principal in one drain. The other 32 events keep their names.
+
 ## chain-m at shekyl-core `bb8967f8ff`
 
 - **Digest:** `sha256:39b1a27510c7e38f40d525ecfce2cb6d40f7676735e74c00bd68c87bd29ec846`, published by the publish workflow's run 48408475653 (2026-12-10), forged at `bb8967f8ff6f780586ce22c296b384a3d52d5700` (shekyl-core #1645, `CF-7`), pinned there.
