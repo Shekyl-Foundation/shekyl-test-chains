@@ -210,8 +210,11 @@ jobs:
     # (2026-11-28, run 46104667127: 7 minutes to build, 6,578 s to forge).
     # Chain M took 10,465 s, 175 minutes, with 12 hashers on 16 cores, so
     # on this runner's 8 cores it needs more than the 240 that fit Chain L.
-    # 480 leaves that room, including the build.
-    timeout-minutes: 480
+    # Measured on the forge runner since: Chain M's job took 168 minutes
+    # (run 52900124918, 2026-12-31, 9,768 s to forge), the grown Chain L's
+    # 57 (run 53037063069, 2027-01-01, 3,145 s), shard-fill's 12. Chain M
+    # binds; 300 leaves room for a busy runner.
+    timeout-minutes: 300
     steps:
       - name: the forge's scratch is in memory, with room
         run: |
